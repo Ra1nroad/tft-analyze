@@ -134,7 +134,11 @@ def get_history(
     Date math is on snapshot_date (calendar day), not fetched_at — so a window
     of "7 days" is exactly 7 calendar snapshots regardless of when each was taken.
     """
-    end = end_date or date.today()
+    # Use UTC to match how snapshot_date is set on insert (TierSnapshot.fetched_at
+    # is always UTC). Mixing local and UTC here was a real bug — when local time
+    # is in the day before UTC midnight, today's freshly-written rows get filtered
+    # out by an `end = date.today()` (local) cutoff.
+    end = end_date or datetime.now(timezone.utc).date()
     start = end - timedelta(days=days)
     sql = """
         SELECT * FROM snapshots
