@@ -26,11 +26,13 @@ tiers:
 
 filter:
   thresholds:
-    # 5% 在钻石+ 已经算 T2/T3 的"热门"了（每 2-3 局必见一家）；
-    # 真正 hidden gem 在 0.5%–2%。先设 2.5%，跑两天看结果分布再调。
-    max_play_rate: 0.025
+    # 改回 5%（之前对比 2.5% vs 5% 后的决策，2026-05-03）：
+    # 2.5% 漏掉"借 T2 主流框架打非主流副 carry"的玩法（如暗星卡尔玛里 Jhin 副 C）；
+    # 极冷门阵容多依赖特定增强符触发，没刷到就玩不了，实战命中率低。
+    # 5% 段位是 T2 末流到 T1 的边界，能稳定上分。
+    max_play_rate: 0.05
     max_avg_placement: 4.5
-    min_games: 50            # 防小样本
+    min_games: 50
   trend_window_days: 7
 
 storage:

@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Daily MetaTFT scraper that surfaces underrated-but-strong comps."
 readme = "README.md"
 authors = [
-    { name = "Ra1nroad", email = "dai_yulu@outlook.com" }
+    { name = "Ra1nroad" }
 ]
 requires-python = ">=3.12"
 dependencies = [
