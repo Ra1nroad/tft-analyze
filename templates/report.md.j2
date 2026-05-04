@@ -1,0 +1,117 @@
+{%- macro item_pcnt(top_items_raw, item) -%}
+{#- placeholder for future use -#}
+{%- endmacro -%}
+{%- macro carry_emoji(i) -%}{% if i == 0 %}🥇{% elif i == 1 %}🥈{% elif i == 2 %}🥉{% else %}🔸{% endif %}{%- endmacro -%}
+{%- macro fmt_difficulty(d) -%}
+{%- if d < -0.05 -%}容易{%- elif d > 0.05 -%}偏难{%- else -%}中等{%- endif -%} ({{ "%+.2f"|format(d) }})
+{%- endmacro -%}
+{%- macro comp_card(rec, idx, both) -%}
+### {{ idx }}. {{ rec.display_name }}
+{%- if rec.def_ %}{% set d = rec.def_ %}
+
+> 难度 **{{ fmt_difficulty(d.difficulty) }}** · 主羁绊 {{ d.key_traits|join(' · ') if d.key_traits else '—' }} · 优先 {{ d.star_units|join(' / ') if d.star_units else '—' }} 升星
+{%- endif %}
+
+**📊 数据**
+
+{% if both -%}
+| 段位 | 平均名次 | 登场率 | Top4 | 局数 | 趋势 |
+|------|----------|--------|------|------|------|
+| 钻石+ | {{ "%.2f"|format(rec.avg_placement_d) }} | {{ "%.2f"|format(rec.play_rate_d * 100) }}% | {{ "%.1f"|format(rec.top4_rate_d * 100) }}% | {{ rec.games_count_d|int }} | {{ rec.trend_marker_d or '·' }} |
+| 大师+ | {{ "%.2f"|format(rec.avg_placement_m) }} | {{ "%.2f"|format(rec.play_rate_m * 100) }}% | {{ "%.1f"|format(rec.top4_rate_m * 100) }}% | {{ rec.games_count_m|int }} | {{ rec.trend_marker_m or '·' }} |
+{%- else -%}
+{%- if rec.avg_placement_d is not none and not (rec.avg_placement_d != rec.avg_placement_d) -%}
+| 段位 | 平均名次 | 登场率 | Top4 | 胜率 | 局数 | 趋势 |
+|------|----------|--------|------|------|------|------|
+| 钻石+ | {{ "%.2f"|format(rec.avg_placement_d) }} | {{ "%.2f"|format(rec.play_rate_d * 100) }}% | {{ "%.1f"|format(rec.top4_rate_d * 100) }}% | {{ "%.1f"|format(rec.win_rate_d * 100) }}% | {{ rec.games_count_d|int }} | {{ rec.trend_marker_d or '·' }} |
+{%- else -%}
+| 段位 | 平均名次 | 登场率 | Top4 | 胜率 | 局数 | 趋势 |
+|------|----------|--------|------|------|------|------|
+| 大师+ | {{ "%.2f"|format(rec.avg_placement_m) }} | {{ "%.2f"|format(rec.play_rate_m * 100) }}% | {{ "%.1f"|format(rec.top4_rate_m * 100) }}% | {{ "%.1f"|format(rec.win_rate_m * 100) }}% | {{ rec.games_count_m|int }} | {{ rec.trend_marker_m or '·' }} |
+{%- endif -%}
+{%- endif %}
+
+{% if rec.def_ and rec.def_.builds %}
+**⚔️ 主流打法**（按观察到的影响力排序）
+{% for build in rec.def_.builds %}
+- {{ carry_emoji(loop.index0) }} **{{ build.unit }}** 主 carry — {{ build.items|join(' · ') }}（{{ build.games }} 局，平均 {{ "%.2f"|format(build.avg_placement) }}）
+{%- endfor %}
+{%- endif %}
+
+{% if rec.def_ and rec.def_.top_items %}
+**🛡️ 高频装备**: {{ rec.def_.top_items|join(' · ') }}
+{%- endif %}
+
+{% if rec.def_ and rec.def_.top_augments %}
+**✨ 推荐增强符**: {{ rec.def_.top_augments|join(' · ') }}
+{%- endif %}
+
+{% if rec.def_ and rec.def_.core_units %}
+**👥 核心英雄**: {{ rec.def_.core_units|join(', ') }}
+{%- endif %}
+
+---
+{% endmacro -%}
+# 冷门超模日报 — {{ date }}
+
+- **补丁**: {{ patch }} · **窗口**: 过去 {{ days_window }} 天
+- **过滤**: 登场率 < {{ "%.1f"|format(thresholds.max_play_rate * 100) }}% · 平均名次 < {{ thresholds.max_avg_placement }} · ≥ {{ thresholds.min_games }} 局
+- **样本**: 钻石+ {{ "{:,}".format(sample_size_diamond) }} · 大师+ {{ "{:,}".format(sample_size_master) }} 局
+- **趋势**: ▲ 比过去 {{ trend_window_days }} 日均值更强 · ▼ 更弱 · → 持平 · · 无历史
+- **难度**: 负值 = 易于上手；正值 = 操作/决策门槛高
+
+---
+
+## 🟢 双档共振（钻石+ 与 大师+ 都达标）
+
+最稳的"冷门超模"信号——两个段位的玩家用同样的阵容都跑出了好结果。
+
+{% if cross_both %}
+{%- for rec in cross_both -%}
+{{ comp_card(rec, loop.index, true) }}
+{% endfor %}
+{%- else -%}
+_今天没有阵容同时通过两档过滤。_
+{% endif %}
+
+## 🔵 仅钻石+
+
+钻石段表现强，大师+ 没达标——可能是高分玩家已经放弃，或上限受限。
+
+{% if diamond_only %}
+{%- for rec in diamond_only -%}
+{{ comp_card(rec, loop.index, false) }}
+{% endfor %}
+{%- else -%}
+_今天没有"仅钻石+"达标阵容。_
+{% endif %}
+
+## 🟡 仅大师+
+
+只在大师段及以上达标——操作门槛高，参考价值有限但可挖。
+
+{% if master_only %}
+{%- for rec in master_only -%}
+{{ comp_card(rec, loop.index, false) }}
+{% endfor %}
+{%- else -%}
+_今天没有"仅大师+"达标阵容。_
+{% endif %}
+
+{% if newly_entered %}
+## 📈 今日新进
+{% for row in newly_entered %}
+- **{{ row.display_name }}** （{{ row.tier_label }}：{{ "%.2f"|format(row.avg_placement) }} 平均 · {{ "%.2f"|format(row.play_rate * 100) }}% 登场 · {{ row.games_count|int }} 局）
+{%- endfor %}
+{% endif %}
+
+{% if newly_exited %}
+## 📉 今日退出
+{% for row in newly_exited %}
+- **{{ row.display_name }}** （{{ row.tier_label }}：{{ "%.2f"|format(row.avg_placement) }} 平均 · {{ "%.2f"|format(row.play_rate * 100) }}% 登场）
+{%- endfor %}
+{% endif %}
+
+---
+
+_由 tft-analyze 生成 · 数据源：MetaTFT API（全球聚合）_

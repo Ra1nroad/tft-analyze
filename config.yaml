@@ -1,0 +1,45 @@
+# tft-analyze configuration.
+#
+# Region is GLOBAL — MetaTFT API does not expose per-region filtering.
+# See docs/api_notes.md for the full schema rationale.
+
+source:
+  comps_data_url: https://api-hc.metatft.com/tft-comps-api/comps_data
+  comps_stats_url: https://api-hc.metatft.com/tft-comps-api/comps_stats
+  patch_url: https://api-hc.metatft.com/tft-stat-api/patch
+  queue: 1100             # 1100 = TFT Ranked
+  days: 3                 # rolling window for each daily fetch
+  timeout_seconds: 30
+  retries: 3
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (tft-analyze/0.1)"
+  referer: https://www.metatft.com/
+
+# Two tiers fetched each run.
+# First entry = main tier; second = control tier (for cross-tier comparison).
+tiers:
+  - name: diamond_plus
+    label: "Diamond+"
+    rank_filter: "CHALLENGER,DIAMOND,GRANDMASTER,MASTER"
+  - name: master_plus
+    label: "Master+"
+    rank_filter: "CHALLENGER,GRANDMASTER,MASTER"
+
+filter:
+  thresholds:
+    # 5% 在钻石+ 已经算 T2/T3 的"热门"了（每 2-3 局必见一家）；
+    # 真正 hidden gem 在 0.5%–2%。先设 2.5%，跑两天看结果分布再调。
+    max_play_rate: 0.025
+    max_avg_placement: 4.5
+    min_games: 50            # 防小样本
+  trend_window_days: 7
+
+storage:
+  db_path: data/tft.db
+
+report:
+  output_dir: reports
+  template: templates/report.md.j2
+
+logging:
+  level: INFO
+  file: logs/tft_analyze.log

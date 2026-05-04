@@ -1,0 +1,31 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# App runtime data
+data/
+reports/
+logs/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Local config overrides
+config.local.yaml
+.env
+
+# Claude Code per-user permissions (project-shared settings.json is OK to commit)
+.claude/settings.local.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
